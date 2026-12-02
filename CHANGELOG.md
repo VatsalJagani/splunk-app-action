@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Developer & Internal Changes
+
+* **CI** - Bumped `astral-sh/setup-uv` (`v10.0.1` → `v10.3.3`), `actions/upload-artifact` (`v7.0.1` → `v7.0.2`) and `softprops/action-gh-release` (`v3.0.3` → `v3.0.4`) pinned SHAs across `action.yml` and the workflows.
+* **Dependency Updates** - Bumped `splunk-add-on-ucc-framework` (`6.6.0` → `6.6.1`, fixes the UCC build failing on newer `pip` with "splunktaucclib ... not found"), `pip` (`26.2.1` → `26.3`), `pytest` (`9.1.1` → `9.2.0`), `ruff` (`0.16.6` → `0.17.4`), `basedpyright` (`1.40.0` → `1.40.2`), `sphinx` (`9.1.0` → `9.2.0`), `sphinx-autodoc-typehints` (`3.13.5` → `3.17.5`) and `myst-parser` (`5.1.0` → `5.2.0`), and refreshed `uv.lock`.
+
 ### Documentation
 
 * **Version Pinning Guidance** - README and docs examples updated from `@v6` to `@v7`. Added a "Pinning to a Commit SHA" section to `docs/source/overview.md` (linked from the README) recommending pinning `uses:` to a full commit SHA instead of a mutable tag, for supply-chain hardening.
