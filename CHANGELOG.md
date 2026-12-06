@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Developer & Internal Changes
+
+* **CI Hardening** - `reusable-integration-test.yml` now passes inputs and step outputs to its shell steps through environment variables instead of `${{ }}` expansion inside `run:` blocks, so a value with quotes or `$(...)` can no longer run as shell code. `test-integration.yml` drops its unused `contents`/`pull-requests`/`issues`/`checks` write permissions to a read-only token (the integration tests never run the PR-creating app utilities), `changelog_check.yml` gets an explicit read-only token, every `actions/checkout` step sets `persist-credentials: false`, and `release.yml` no longer restores the shared `setup-uv` cache into the release build (cache-poisoning hardening). Findings from `zizmor`.
+
 ### Documentation
 
 * **Version Pinning Guidance** - README and docs examples updated from `@v6` to `@v7`. Added a "Pinning to a Commit SHA" section to `docs/source/overview.md` (linked from the README) recommending pinning `uses:` to a full commit SHA instead of a mutable tag, for supply-chain hardening.
