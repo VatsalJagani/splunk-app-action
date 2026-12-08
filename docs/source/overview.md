@@ -13,10 +13,10 @@ This documentation covers the usage, capabilities, and development of the custom
 For supply-chain hardening, pin `uses:` to the full commit SHA of a release tag instead of the tag itself — a mutable tag can be moved to point at different code, but a commit SHA cannot. Add a `# <version>` comment so the pin stays readable:
 
 ```yaml
-- uses: VatsalJagani/splunk-app-action@c1d9df10965f11bb8fcc83a9ae3f4128c2c9ff6e # v7.1.1
+- uses: VatsalJagani/splunk-app-action@<full commit SHA of v7.2.0> # v7.2.0
 ```
 
-Find the SHA for any tag with `git rev-parse <tag>`, or copy it from the tag's commit on the [Releases page](https://github.com/VatsalJagani/splunk-app-action/releases). This is the same approach this repo uses for its own external GitHub Actions dependencies (see `action.yml` and the workflows in `.github/workflows/`).
+Get a release's commit SHA with `git ls-remote https://github.com/VatsalJagani/splunk-app-action 'refs/tags/v7.2.0^{}'`, or `git rev-parse v7.2.0^{commit}` in a clone. Release tags are annotated, so a plain `git rev-parse v7.2.0` gives the tag object's SHA, not the commit's. You can also copy it from the tag's commit on the [Releases page](https://github.com/VatsalJagani/splunk-app-action/releases). This is the same approach this repo uses for its own external GitHub Actions dependencies (see `action.yml` and the workflows in `.github/workflows/`).
 
 ## What is splunk-app-action?
 
@@ -52,11 +52,11 @@ Find the SHA for any tag with `git rev-parse <tag>`, or copy it from the tag's c
 
 ## Supported Operating Systems
 
-This GitHub Action is designed to run on **Linux-based GitHub Actions runners** and has been extensively tested on:
+This GitHub Action is designed to run on **Linux-based GitHub Actions runners**. Its own test workflows run on:
 
 - ✅ **ubuntu-latest** (recommended)
-- ✅ **ubuntu-22.04**
-- ✅ **ubuntu-20.04**
+
+Other GitHub-hosted Ubuntu runners, such as `ubuntu-24.04` and `ubuntu-22.04`, are expected to work but aren't tested in this repo's CI. GitHub has retired the `ubuntu-20.04` runner image.
 
 ```{warning}
 **Windows and macOS runners are not supported.** The action relies on Linux-specific commands like `tar`, `find`, and `chmod`, which are not available or behave differently on Windows and macOS. Always use `runs-on: ubuntu-latest` or another Linux runner in your workflows.
@@ -69,7 +69,7 @@ jobs:
   build:
     runs-on: ubuntu-latest  # Required - must be Linux
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -101,7 +101,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - id: build_app
         uses: VatsalJagani/splunk-app-action@v7
         with:
@@ -118,9 +118,9 @@ jobs:
           echo "Cloud Inspect: ${{ steps.build_app.outputs.cloud_inspect_status }}"
           echo "SSAI Inspect: ${{ steps.build_app.outputs.ssai_inspect_status }}"
       
-      - name: Upload to release
+      - name: Upload build artifact
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: splunk-app-${{ steps.build_app.outputs.app_version }}
           path: ${{ steps.build_app.outputs.build_path }}
