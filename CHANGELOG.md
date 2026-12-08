@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [v7.1.2](https://github.com/VatsalJagani/splunk-app-action/releases/tag/v7.1.2) - 2026-12-08
+
 ### Fixed
 
 * **UCC Builds** - `use_ucc_gen: true` builds could fail with "splunktaucclib ... not found": UCC 6.6.0 upgrades `pip` while it runs, and newer `pip` broke its `pip show` check. The action now uses `splunk-add-on-ucc-framework` `6.6.1`, which fixes this.
@@ -18,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-* **Version Pinning Guidance** - README and docs examples now use `@v7` (were `@v6`). Added a "Pinning to a Commit SHA" section to `docs/source/overview.md`, linked from the README, recommending pinning `uses:` to a full commit SHA instead of a movable tag.
+* **Version Pinning Guidance** - README and docs examples now use `@v7` (were `@v6`). Added a "Pinning to a Commit SHA" section to `docs/source/overview.md`, linked from the README, recommending pinning `uses:` to a full commit SHA instead of a movable tag. Its example pins the `v7.1.1` commit, and it explains that `git rev-parse <tag>^{commit}` gives a tag's commit SHA (a plain `git rev-parse` on these annotated tags gives the tag object's SHA instead).
 * **Python Dependency Manager Cleanup** - Documented that `.dist-info` directories are removed by the Python Dependency Manager's cleanup.
 * **Troubleshooting** - Added an entry for `check_aarch64_compatibility` App-Inspect failures caused by platform-specific compiled extensions, pointing to `is_remove_not_allowed_executables_from_lib`.
 
