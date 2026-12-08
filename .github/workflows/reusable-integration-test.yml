@@ -95,7 +95,7 @@ jobs:
       - name: Run splunk-app-action
         id: build
         continue-on-error: true
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: ${{ inputs.app-dir }}
           use_ucc_gen: ${{ inputs.use-ucc-gen }}

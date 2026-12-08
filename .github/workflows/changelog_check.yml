@@ -20,6 +20,10 @@ permissions:
 jobs:
   changelog:
     name: CHANGELOG
+    # Dependabot can't write a CHANGELOG entry, so its PRs always failed this
+    # check and a red check became normal to merge past. Its version bumps are
+    # collected into the CHANGELOG when a release is prepared instead.
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
 
     steps:

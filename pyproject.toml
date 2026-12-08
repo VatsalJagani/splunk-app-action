@@ -44,6 +44,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-sugar>=1.1.1",
     "pytest-cov>=7.1.0",
+    "pyyaml>=6.0.3",  # tests/test_workflows.py parses the workflow files
     "ruff>=0.15.22",
     "codespell>=2.4.3",
     "rich>=15.0.0",
