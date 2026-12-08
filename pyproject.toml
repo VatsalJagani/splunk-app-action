@@ -30,9 +30,10 @@ dependencies = [
     "pip>=26.1.2",
     "requests>=2.34.2",
     "splunk-add-on-ucc-framework>=6.5.2",
-    "splunk-appinspect>=4.2.1",
-    # Pinned to match splunk-appinspect 4.2.1, which hard-requires python-magic==0.4.24.
-    "python-magic==0.4.24",
+    "splunk-appinspect>=4.4.0",
+    # Used directly in src/helpers/lib_cleanup.py. Left unpinned so that
+    # splunk-appinspect can choose the exact version it needs (4.4.0 needs 0.4.27).
+    "python-magic>=0.4.27",
 ]
 
 
