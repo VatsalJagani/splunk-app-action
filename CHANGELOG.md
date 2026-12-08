@@ -11,18 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-* **UCC Builds** - `use_ucc_gen: true` builds could fail with "splunktaucclib ... not found": UCC 6.6.0 upgrades `pip` while it runs, and newer `pip` broke its `pip show` check. The action now uses `splunk-add-on-ucc-framework` `6.6.1`, which fixes this.
-* **Local App-Inspect** - `local_app_inspect: true` now runs `splunk-appinspect` `4.4.0` (was `4.3.1`), with `python-magic` `0.4.27` (was `0.4.24`). The old exact `python-magic` pin is replaced by `>=0.4.27`, so the two can be updated together.
+* **UCC Builds** - `use_ucc_gen: true` builds could fail with "splunktaucclib ... not found": UCC 6.6.0 upgrades `pip` while it runs, and newer `pip` broke its `pip show` check. The action now uses `splunk-add-on-ucc-framework` `6.6.1`, which fixes this. (#132)
+* **Local App-Inspect** - `local_app_inspect: true` now runs `splunk-appinspect` `4.4.0` (was `4.3.1`), with `python-magic` `0.4.27` (was `0.4.24`). The old exact `python-magic` pin is replaced by `>=0.4.27`, so the two can be updated together. (#135)
 
 ### Changed
 
-* **Action Dependencies** - `action.yml` now uses `astral-sh/setup-uv` `v10.4.2` (was `v10.0.1`) and `actions/upload-artifact` `v7.0.2` (was `v7.0.1`), pinned by commit SHA. The `pip` the action installs with moves from `26.2.1` to `26.3`.
+* **Action Dependencies** - `action.yml` now uses `astral-sh/setup-uv` `v10.4.2` (was `v10.0.1`) and `actions/upload-artifact` `v7.0.2` (was `v7.0.1`), pinned by commit SHA. (#131, #136)
 
 ### Documentation
 
-* **Version Pinning Guidance** - README and docs examples now use `@v7` (were `@v6`). Added a "Pinning to a Commit SHA" section to `docs/source/overview.md`, linked from the README, recommending pinning `uses:` to a full commit SHA instead of a movable tag. Its example pins the `v7.1.1` commit, and it explains that `git rev-parse <tag>^{commit}` gives a tag's commit SHA (a plain `git rev-parse` on these annotated tags gives the tag object's SHA instead).
-* **Python Dependency Manager Cleanup** - Documented that `.dist-info` directories are removed by the Python Dependency Manager's cleanup.
-* **Troubleshooting** - Added an entry for `check_aarch64_compatibility` App-Inspect failures caused by platform-specific compiled extensions, pointing to `is_remove_not_allowed_executables_from_lib`.
+* **Version Pinning Guidance** - README and docs examples now use `@v7` (were `@v6`). Added a "Pinning to a Commit SHA" section to `docs/source/overview.md`, linked from the README, recommending pinning `uses:` to a full commit SHA instead of a movable tag. (#124) Its example now names `v7.2.0` and shows how to get a release's commit SHA; it used to pin the `v7.1.1` tag object's SHA, which is not a commit. (#139)
+* **Python Dependency Manager Cleanup** - Documented that `.dist-info` directories are removed by the Python Dependency Manager's cleanup. (#124)
+* **Troubleshooting** - Added an entry for `check_aarch64_compatibility` App-Inspect failures caused by platform-specific compiled extensions, pointing to `is_remove_not_allowed_executables_from_lib`. (#124)
+* **Example Workflows** - Examples now use the current major versions of other actions: `actions/checkout@v7` (was `v5`), `actions/upload-artifact@v7` (was `v6`), `softprops/action-gh-release@v3` (was `v1`) and `actions/github-script@v9` (was `v7`). The supported-runners lists in the README and docs now say only `ubuntu-latest` is tested in this repo's CI, and drop `ubuntu-20.04`, which GitHub has retired. (#139)
 
 ### Developer & Internal Changes
 
@@ -30,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **CI Hardening** - `reusable-integration-test.yml` passes inputs and step outputs to its shell steps through environment variables instead of `${{ }}` expansion inside `run:` blocks, so a value with quotes or `$(...)` can't run as shell code. `test-integration.yml` uses a read-only token instead of `contents`/`pull-requests`/`issues`/`checks` write (the integration tests never open PRs), `changelog_check.yml` gets an explicit read-only token, every `actions/checkout` in the workflows sets `persist-credentials: false`, and `release.yml` no longer restores the shared `setup-uv` cache into the release build. Findings from `zizmor`. (#134)
 * **Dependabot** - Dependabot's weekly Python update had been failing because of the exact `python-magic==0.4.24` pin; the pin and its Dependabot ignore rule are gone. (#135)
 * **Workflow Actions** - `softprops/action-gh-release` `v3.0.3` → `v3.0.5` and `astral-sh/setup-uv` `v10.0.1` → `v10.4.2` in the release and test workflows. (#131, #136)
-* **Dev Dependencies** - `pytest` `9.1.1` → `9.2.0`, `ruff` `0.16.6` → `0.17.6`, `basedpyright` `1.40.0` → `1.40.2`, `sphinx` `9.1.0` → `9.2.0`, `sphinx-autodoc-typehints` `3.13.5` → `3.17.8`, `myst-parser` `5.1.0` → `5.2.0`, and a refreshed `uv.lock`. (#132, #133, #137)
+* **Python Dependencies** - Dev tools: `pytest` `9.1.1` → `9.2.0`, `ruff` `0.16.6` → `0.17.6`, `basedpyright` `1.40.0` → `1.40.2`, `sphinx` `9.1.0` → `9.2.0`, `sphinx-autodoc-typehints` `3.13.5` → `3.17.8`, `myst-parser` `5.1.0` → `5.2.0`. Runtime: `pip` `26.2.1` → `26.3` in the action's own environment (no user-visible effect, since UCC builds upgrade `pip` themselves). Refreshed `uv.lock`. (#132, #133, #137)
 
 ## [v7.1.1](https://github.com/VatsalJagani/splunk-app-action/releases/tag/v7.1.1) - 2026-09-11
 

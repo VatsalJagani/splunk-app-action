@@ -1,6 +1,6 @@
 ## Creating a new minor Tag
 
-1. Update the version in `src/version.py`.
+1. Update the version in `src/version.py`, and the version in the "Pinning to a Commit SHA" example in `docs/source/overview.md`.
 
 2. Update dependencies, run checks and tests.
     * `make`
@@ -19,12 +19,12 @@
 
     This will commit the changes and then create a new tag in git.
 
-5. Move the floating major tag (e.g. `v6`) to point to the new patch release.
+5. Move the floating major tag (e.g. `v7`) to point to the new release.
 
     ```bash
     git tag -f "vX" -m "vX"
     git push origin -f "vX"
-    # Example - git tag -f "v6" -m "v6" && git push origin -f "v6"
+    # Example - git tag -f "v7" -m "v7" && git push origin -f "v7"
     ```
 
 

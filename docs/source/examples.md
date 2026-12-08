@@ -15,7 +15,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -32,7 +32,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -51,7 +51,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -69,7 +69,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -88,7 +88,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -111,7 +111,7 @@ jobs:
       matrix:
         app: ["my_splunk_app", "my_splunk_addon", "another_app"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: ${{ matrix.app }}
@@ -130,7 +130,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "TA_my_addon"
@@ -151,7 +151,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "."
@@ -182,7 +182,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -223,7 +223,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -304,7 +304,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -324,7 +324,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -342,7 +342,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         env:
           SPLUNK_APP_ACTION_1: "find . -type f -exec chmod 644 '{}' \\;"
@@ -364,7 +364,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         env:
           SPLUNK_APP_ACTION_1: "rm -rf tests/"
@@ -384,7 +384,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         env:
           SPLUNK_APP_ACTION_1: "echo 'version=${{ github.sha }}' >> default/app.conf"
@@ -408,7 +408,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -429,7 +429,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -452,7 +452,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       
       - id: build_app
         uses: VatsalJagani/splunk-app-action@v7
@@ -477,7 +477,7 @@ jobs:
       # Upload to GitHub Release
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.build_app.outputs.build_path }}
           name: Release ${{ steps.build_app.outputs.app_version }}
@@ -492,7 +492,7 @@ jobs:
       
       # Upload with custom naming
       - name: Upload to Custom Location
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.build_app.outputs.app_package_id }}-v${{ steps.build_app.outputs.app_version }}
           path: ${{ steps.build_app.outputs.build_path }}
@@ -508,7 +508,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: "my_app"
@@ -527,7 +527,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       
       # Use fast local validation for PRs and dev branches
       - name: Build with Local Inspect
@@ -559,7 +559,7 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       
       - id: build_app
         uses: VatsalJagani/splunk-app-action@v7
@@ -586,7 +586,7 @@ jobs:
           steps.build_app.outputs.cloud_inspect_status != 'Passed' ||
           steps.build_app.outputs.ssai_inspect_status != 'Passed'
           }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             github.rest.issues.create({
@@ -626,7 +626,7 @@ jobs:
             ucc: false
     
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: VatsalJagani/splunk-app-action@v7
         with:
           app_dir: ${{ matrix.app_dir }}
@@ -648,7 +648,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       
       # Development branch - utilities only
       - name: Add Utilities (dev branch)

@@ -1,9 +1,9 @@
+# Set by hand for each release (see devtools/release.md). devtools/prepare_changelog.py
+# and devtools/create_tag.sh read VERSION to name the CHANGELOG section and the tag.
 _MAJOR = "7"
 _MINOR = "2"
-# On main and in a nightly release the patch should be one ahead of the last
-# released build.
 _PATCH = "0"
-# This is mainly for nightly builds which have the suffix ".dev$DATE". See
+# Pre-release suffix, e.g. "rc1"; empty for a normal release. See
 # https://semver.org/#is-v123-a-semantic-version for the semantics.
 _SUFFIX = ""
 

@@ -191,7 +191,7 @@ Build directory not found or access denied
 ```
 
 **Solution:**
-- Ensure your workflow checks out the repository first: `uses: actions/checkout@v5`
+- Ensure your workflow checks out the repository first: `uses: actions/checkout@v7`
 - Verify the `app_dir` path is correct and relative to repository root
 - Check that the directory contains a valid Splunk app structure
 

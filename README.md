@@ -99,7 +99,7 @@ See [Troubleshooting](https://splunk-app-action.readthedocs.io/en/latest/trouble
 
 ## Requirements
 
-- **Operating System:** Linux-based GitHub Actions runners (ubuntu-latest, ubuntu-22.04, ubuntu-20.04)
+- **Operating System:** Linux-based GitHub Actions runners (`ubuntu-latest` recommended; it's the one this repo's CI tests on)
 - **Note:** Windows and macOS runners are not supported
 
 ## Key Features
