@@ -46,6 +46,8 @@ docs-check:
 	$(MAKE) -C docs html
 
 
-.PHONY : create-tag
-create-tag:
-	./devtools/create_tag.sh
+# Sets up a release on the current branch, e.g. `make prepare-release VERSION=7.3.0`.
+# See devtools/release.md.
+.PHONY : prepare-release
+prepare-release:
+	uv run python devtools/prepare_release.py $(VERSION)

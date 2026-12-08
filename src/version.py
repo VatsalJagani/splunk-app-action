@@ -1,5 +1,5 @@
-# Set by hand for each release (see devtools/release.md). devtools/prepare_changelog.py
-# and devtools/create_tag.sh read VERSION to name the CHANGELOG section and the tag.
+# Set for each release by devtools/prepare_release.py (see devtools/release.md). When
+# develop has a VERSION that is not released yet, the Release workflow releases it.
 _MAJOR = "7"
 _MINOR = "2"
 _PATCH = "0"
