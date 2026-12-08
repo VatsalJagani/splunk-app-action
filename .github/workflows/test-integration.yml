@@ -18,9 +18,17 @@ name: Integration Tests
 on:
   push:
     branches: [main, develop]
+  # Run on every PR as well, so a change is tested before it is merged and not
+  # only after it lands on develop.
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
+
+# A new push to the same PR cancels the older run. Pushes to develop and main
+# are never cancelled, so every merged commit gets a full run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The integration tests only build and validate apps. They never use the
 # app utilities that open pull requests, so a read-only token is enough.
@@ -99,7 +107,7 @@ jobs:
 
       - name: Run splunk-app-action WITHOUT permission changes
         id: build_no_perms
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         continue-on-error: true
         with:
           app_dir: "tests/integration_test_apps/valid_app_permissions_no_fix"
@@ -175,7 +183,7 @@ jobs:
 
       - name: Run splunk-app-action WITH permission changes
         id: build_perms
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: "tests/integration_test_apps/valid_app_permissions"
           to_make_permission_changes: true
@@ -237,7 +245,7 @@ jobs:
       
       - name: Run splunk-app-action with custom commands
         id: build_commands
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         env:
           SPLUNK_APP_ACTION_1: "echo 'Custom command 1 executed' > default/my.conf"
           SPLUNK_APP_ACTION_2: "echo 'Additional content from command 2' >> default/my.conf"
@@ -322,7 +330,7 @@ jobs:
       
       - name: Build ${{ matrix.app }}
         id: build_multi
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: "tests/integration_test_apps/${{ matrix.app }}"
           python_requirements_file: ${{ matrix.python_reqs }}
@@ -364,6 +372,9 @@ jobs:
   # Test 9: Splunkbase API App-Inspect (Pass)
   test-splunkbase-appinspect-pass:
     name: Test Splunkbase API App-Inspect (Pass)
+    # Repository secrets are not available to Dependabot or fork PRs, so the
+    # Splunkbase API tests are skipped there. Local App-Inspect still runs.
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
     uses: ./.github/workflows/reusable-integration-test.yml
     secrets:
       splunkbase-username: ${{ secrets.SPLUNKBASE_USERNAME }}
@@ -396,6 +407,9 @@ jobs:
   # Test 11: Splunkbase API App-Inspect (Fail)
   test-splunkbase-appinspect-fail:
     name: Test Splunkbase API App-Inspect (Fail)
+    # Repository secrets are not available to Dependabot or fork PRs, so the
+    # Splunkbase API tests are skipped there. Local App-Inspect still runs.
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
     uses: ./.github/workflows/reusable-integration-test.yml
     secrets:
       splunkbase-username: ${{ secrets.SPLUNKBASE_USERNAME }}
@@ -423,7 +437,7 @@ jobs:
       - name: Run splunk-app-action with fail_on=warnings
         id: build
         continue-on-error: true
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: "tests/integration_test_apps/app_inspect_warn"
           local_app_inspect: true
@@ -482,7 +496,7 @@ jobs:
       - name: Run splunk-app-action with missing app.conf
         id: build
         continue-on-error: true
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: "tests/integration_test_apps/missing_app_conf"
           is_app_inspect_check: false
@@ -511,7 +525,7 @@ jobs:
       - name: Run splunk-app-action with nonexistent app_dir
         id: build
         continue-on-error: true
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: "this/path/does/not/exist"
           is_app_inspect_check: false
@@ -539,7 +553,7 @@ jobs:
       
       - name: Run splunk-app-action with fail_on=none on failing app
         id: inspect_fail_on_none
-        uses: VatsalJagani/splunk-app-action@develop
+        uses: ./  # this checkout's action.yml, so a PR tests its own code
         with:
           app_dir: "tests/integration_test_apps/app_inspect_fail3"
           local_app_inspect: true
@@ -628,8 +642,8 @@ jobs:
              [ "${{ needs.test-user-commands.result }}" != "success" ] || \
              [ "${{ needs.test-multi-app.result }}" != "success" ] || \
              [ "${{ needs.test-local-appinspect-pass.result }}" != "success" ] || \
-             [ "${{ needs.test-splunkbase-appinspect-pass.result }}" != "success" ] || \
-             [ "${{ needs.test-splunkbase-appinspect-fail.result }}" != "success" ] || \
+             { [ "${{ needs.test-splunkbase-appinspect-pass.result }}" != "success" ] && [ "${{ needs.test-splunkbase-appinspect-pass.result }}" != "skipped" ]; } || \
+             { [ "${{ needs.test-splunkbase-appinspect-fail.result }}" != "success" ] && [ "${{ needs.test-splunkbase-appinspect-fail.result }}" != "skipped" ]; } || \
              [ "${{ needs.test-local-appinspect-fail.result }}" != "success" ] || \
              [ "${{ needs.test-appinspect-fail-on-warnings.result }}" != "success" ] || \
              [ "${{ needs.test-appinspect-fail-on-none.result }}" != "success" ] || \
