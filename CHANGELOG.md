@@ -7,18 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-### Developer & Internal Changes
+### Fixed
 
-* **CI** - Bumped `astral-sh/setup-uv` (`v10.0.1` → `v10.3.3`), `actions/upload-artifact` (`v7.0.1` → `v7.0.2`) and `softprops/action-gh-release` (`v3.0.3` → `v3.0.4`) pinned SHAs across `action.yml` and the workflows.
-* **Dependency Updates** - Bumped `splunk-add-on-ucc-framework` (`6.6.0` → `6.6.1`, fixes the UCC build failing on newer `pip` with "splunktaucclib ... not found"), `pip` (`26.2.1` → `26.3`), `pytest` (`9.1.1` → `9.2.0`), `ruff` (`0.16.6` → `0.17.4`), `basedpyright` (`1.40.0` → `1.40.2`), `sphinx` (`9.1.0` → `9.2.0`), `sphinx-autodoc-typehints` (`3.13.5` → `3.17.5`) and `myst-parser` (`5.1.0` → `5.2.0`), and refreshed `uv.lock`.
-* **Dependabot Fix** - Dependabot's weekly Python update kept failing because `pyproject.toml` hard-pinned `python-magic==0.4.24` while `splunk-appinspect` `4.4.0` needs `0.4.27`. The pin is now `python-magic>=0.4.27`, `splunk-appinspect` is bumped (`4.3.1` → `4.4.0`), and the Dependabot ignore rule for `python-magic` is removed so the two update together.
-* **CI Hardening** - `reusable-integration-test.yml` now passes inputs and step outputs to its shell steps through environment variables instead of `${{ }}` expansion inside `run:` blocks, so a value with quotes or `$(...)` can no longer run as shell code. `test-integration.yml` drops its unused `contents`/`pull-requests`/`issues`/`checks` write permissions to a read-only token (the integration tests never run the PR-creating app utilities), `changelog_check.yml` gets an explicit read-only token, every `actions/checkout` step sets `persist-credentials: false`, and `release.yml` no longer restores the shared `setup-uv` cache into the release build (cache-poisoning hardening). Findings from `zizmor`.
+* **UCC Builds** - `use_ucc_gen: true` builds could fail with "splunktaucclib ... not found": UCC 6.6.0 upgrades `pip` while it runs, and newer `pip` broke its `pip show` check. The action now uses `splunk-add-on-ucc-framework` `6.6.1`, which fixes this.
+* **Local App-Inspect** - `local_app_inspect: true` now runs `splunk-appinspect` `4.4.0` (was `4.3.1`), with `python-magic` `0.4.27` (was `0.4.24`). The old exact `python-magic` pin is replaced by `>=0.4.27`, so the two can be updated together.
+
+### Changed
+
+* **Action Dependencies** - `action.yml` now uses `astral-sh/setup-uv` `v10.4.2` (was `v10.0.1`) and `actions/upload-artifact` `v7.0.2` (was `v7.0.1`), pinned by commit SHA. The `pip` the action installs with moves from `26.2.1` to `26.3`.
 
 ### Documentation
 
-* **Version Pinning Guidance** - README and docs examples updated from `@v6` to `@v7`. Added a "Pinning to a Commit SHA" section to `docs/source/overview.md` (linked from the README) recommending pinning `uses:` to a full commit SHA instead of a mutable tag, for supply-chain hardening.
-* **Python Dependency Manager Cleanup** - Documented `.dist-info` directory removal in the Python Dependency Manager's cleanup behavior notes.
-* **Troubleshooting** - Added an entry for `check_aarch64_compatibility` App Inspect failures caused by platform-specific compiled extensions, pointing to `is_remove_not_allowed_executables_from_lib`.
+* **Version Pinning Guidance** - README and docs examples now use `@v7` (were `@v6`). Added a "Pinning to a Commit SHA" section to `docs/source/overview.md`, linked from the README, recommending pinning `uses:` to a full commit SHA instead of a movable tag.
+* **Python Dependency Manager Cleanup** - Documented that `.dist-info` directories are removed by the Python Dependency Manager's cleanup.
+* **Troubleshooting** - Added an entry for `check_aarch64_compatibility` App-Inspect failures caused by platform-specific compiled extensions, pointing to `is_remove_not_allowed_executables_from_lib`.
+
+### Developer & Internal Changes
+
+* **CI Hardening** - `reusable-integration-test.yml` passes inputs and step outputs to its shell steps through environment variables instead of `${{ }}` expansion inside `run:` blocks, so a value with quotes or `$(...)` can't run as shell code. `test-integration.yml` uses a read-only token instead of `contents`/`pull-requests`/`issues`/`checks` write (the integration tests never open PRs), `changelog_check.yml` gets an explicit read-only token, every `actions/checkout` in the workflows sets `persist-credentials: false`, and `release.yml` no longer restores the shared `setup-uv` cache into the release build. Findings from `zizmor`. (#134)
+* **Dependabot** - Dependabot's weekly Python update had been failing because of the exact `python-magic==0.4.24` pin; the pin and its Dependabot ignore rule are gone. (#135)
+* **Workflow Actions** - `softprops/action-gh-release` `v3.0.3` → `v3.0.5` and `astral-sh/setup-uv` `v10.0.1` → `v10.4.2` in the release and test workflows. (#131, #136)
+* **Dev Dependencies** - `pytest` `9.1.1` → `9.2.0`, `ruff` `0.16.6` → `0.17.6`, `basedpyright` `1.40.0` → `1.40.2`, `sphinx` `9.1.0` → `9.2.0`, `sphinx-autodoc-typehints` `3.13.5` → `3.17.8`, `myst-parser` `5.1.0` → `5.2.0`, and a refreshed `uv.lock`. (#132, #133, #137)
 
 ## [v7.1.1](https://github.com/VatsalJagani/splunk-app-action/releases/tag/v7.1.1) - 2026-09-11
 
