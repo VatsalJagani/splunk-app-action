@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * **CI** - Bumped `astral-sh/setup-uv` (`v10.0.1` → `v10.3.3`), `actions/upload-artifact` (`v7.0.1` → `v7.0.2`) and `softprops/action-gh-release` (`v3.0.3` → `v3.0.4`) pinned SHAs across `action.yml` and the workflows.
 * **Dependency Updates** - Bumped `splunk-add-on-ucc-framework` (`6.6.0` → `6.6.1`, fixes the UCC build failing on newer `pip` with "splunktaucclib ... not found"), `pip` (`26.2.1` → `26.3`), `pytest` (`9.1.1` → `9.2.0`), `ruff` (`0.16.6` → `0.17.4`), `basedpyright` (`1.40.0` → `1.40.2`), `sphinx` (`9.1.0` → `9.2.0`), `sphinx-autodoc-typehints` (`3.13.5` → `3.17.5`) and `myst-parser` (`5.1.0` → `5.2.0`), and refreshed `uv.lock`.
+* **CI Hardening** - `reusable-integration-test.yml` now passes inputs and step outputs to its shell steps through environment variables instead of `${{ }}` expansion inside `run:` blocks, so a value with quotes or `$(...)` can no longer run as shell code. `test-integration.yml` drops its unused `contents`/`pull-requests`/`issues`/`checks` write permissions to a read-only token (the integration tests never run the PR-creating app utilities), `changelog_check.yml` gets an explicit read-only token, every `actions/checkout` step sets `persist-credentials: false`, and `release.yml` no longer restores the shared `setup-uv` cache into the release build (cache-poisoning hardening). Findings from `zizmor`.
 
 ### Documentation
 
