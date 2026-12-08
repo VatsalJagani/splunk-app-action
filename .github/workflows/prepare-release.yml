@@ -3,8 +3,8 @@ name: Prepare release
 # Starts a release: run it from the Actions tab (Prepare release, then Run workflow on
 # develop) with the new version. It opens a release PR that sets the version in
 # src/version.py, turns the Unreleased notes in CHANGELOG.md into that version's
-# section and updates the docs' pinning example. Merging that PR makes the Release
-# workflow publish the release. See devtools/release.md.
+# section and updates the docs' pinning example. After merging that PR, run the Release
+# workflow to publish the release. See devtools/release.md.
 
 on:
   workflow_dispatch:
@@ -85,7 +85,7 @@ jobs:
               echo "- No Dependabot PRs were merged since ${previous:-the last release}."
             fi
             echo
-            echo "Merging this PR makes the Release workflow run the tests, tag v${VERSION}, publish the GitHub release with these notes and move the major tag (e.g. v7) to it (not for a pre-release)."
+            echo "After merging this PR, run the Release workflow on develop (Actions tab, Release, Run workflow). It runs the tests, tags v${VERSION}, publishes the GitHub release with these notes and moves the major tag (e.g. v7) to it (not for a pre-release)."
           } > "$RUNNER_TEMP/body.md"
 
           if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[]')" ]; then

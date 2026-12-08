@@ -1,18 +1,18 @@
 name: Release
 
-# Releases whatever version src/version.py names, when it reaches develop:
+# Releases whatever version src/version.py names. It runs only when you start it: after
+# merging the PR that the Prepare release workflow opens, open Release in the Actions tab
+# and click Run workflow on develop. It:
 #   1. tags the commit vX.Y.Z (annotated),
 #   2. publishes a GitHub release vX.Y.Z with that version's CHANGELOG section,
 #   3. moves the major tag (vX) to it, unless it is a pre-release (e.g. 8.0.0rc1).
-# Each step runs only if it isn't done yet, so a later push to develop is a no-op and a
-# re-run finishes a release that failed halfway. Everything happens in this one run:
-# tags pushed with the workflow's token don't start other workflows.
+# Each step runs only if it isn't done yet, so running it again finishes a release that
+# failed halfway, and does nothing once the version is released. Everything happens in
+# this one run: tags pushed with the workflow's token don't start other workflows.
 # See devtools/release.md.
 
 on:
-  push:
-    branches: [develop]
-  workflow_dispatch:   # Retry a failed release from the Actions tab.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,6 +27,15 @@ jobs:
     permissions:
       contents: write  # push tags and create the release
     steps:
+      - name: Check the branch
+        env:
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "$BASE" ]; then
+            echo "::error::Run this workflow on ${BASE}, not ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -83,7 +92,12 @@ jobs:
             echo "need_release=${need_release}"
             echo "need_major=${need_major}"
           } >> "$GITHUB_OUTPUT"
-          echo "${tag}: tag needed: ${need_tag}, release needed: ${need_release}, move ${major}: ${need_major}"
+          if [ "$need_tag" = "false" ] && [ "$need_release" = "false" ] && [ "$need_major" = "false" ]; then
+            echo "${tag} is already released. Run Prepare release first to release a new version." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "${tag}: tag needed: ${need_tag}, release needed: ${need_release}, move ${major}: ${need_major}"
+          fi
 
       - name: Install uv (official Astral action)
         if: ${{ steps.version.outputs.need_tag == 'true' || steps.version.outputs.need_release == 'true' }}

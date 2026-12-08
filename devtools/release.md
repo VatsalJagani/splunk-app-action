@@ -1,13 +1,15 @@
 # Release Process
 
-A release is one PR, opened by a workflow. Once it merges into `develop`, the
-[Release workflow](../.github/workflows/release.yml) does the rest by itself.
+A release is one PR, opened by a workflow. Once it's merged into `develop`, you run the
+[Release workflow](../.github/workflows/release.yml), which does the rest. Neither
+workflow runs on its own, so ordinary merges never release anything.
 
 | Step | Who |
 | --- | --- |
 | Add a CHANGELOG entry in each PR | The PR's author (the CHANGELOG Check enforces it, except for Dependabot) |
 | Choose the version and start the release | You: run the Prepare release workflow |
 | Check the notes and add the Dependabot updates in the release PR | You, or whoever you ask, then you merge it |
+| Start the Release workflow | You: run it on `develop` after merging the release PR |
 | Run the tests on the release commit | Release workflow |
 | Tag `vX.Y.Z` and publish the GitHub release with its notes | Release workflow |
 | Move the major tag (e.g. `v7`) to the new release | Release workflow |
@@ -41,19 +43,22 @@ These entries become the release notes.
 3. In that PR, check the notes, and add entries for the Dependabot updates worth
    mentioning, since Dependabot PRs skip the CHANGELOG Check.
 
-4. Merge it. The Release workflow then, on the merge commit:
+4. Merge it.
+
+5. In the Actions tab, open Release and click Run workflow on `develop`. On `develop`'s
+   newest commit it:
     * runs the tests,
     * creates the annotated tag `v7.3.0`,
     * publishes the GitHub release `v7.3.0`, marked Latest, with that version's CHANGELOG
       section and the list of commits since the previous release,
     * moves `v7` to it, so workflows using `@v7` get the new release.
 
-5. To show the new version on GitHub Marketplace, open the release on the
+6. To show the new version on GitHub Marketplace, open the release on the
    [Releases page](https://github.com/VatsalJagani/splunk-app-action/releases), click
    Edit, tick "Publish this Action to the GitHub Marketplace" and click Update release.
    GitHub only offers this in the release form, so the workflow can't do it. It only
    changes which version the Marketplace page shows: `@v7` users get the new release in
-   step 4 either way.
+   step 5 either way.
 
 You can also prepare a release by hand: run `make prepare-release VERSION=7.3.0` on a
 new branch from `develop`, then `make`, and open the PR yourself.
@@ -69,15 +74,16 @@ new branch from `develop`, then `make`, and open the PR yourself.
 * If something merges into `develop` while the release PR is open, run Prepare release
   again with the same version. It rebuilds the release PR from the new `develop`, so add
   any changes you made in the PR again.
+* When the version in `src/version.py` is already released, the Release workflow says so
+  and does nothing.
 
 
 ## If a release fails
 
 Nothing is pushed until the tests pass and the release notes are written, so a failure
-there leaves nothing to clean up: fix it in a PR, and the release runs again when that PR
-merges. Each step of the workflow runs only if it isn't done yet, so if it fails later
-(e.g. after pushing the tag), re-run it from the Actions tab (Release, then Run workflow
-on `develop`) to finish the remaining steps.
+there leaves nothing to clean up: fix it in a PR, merge it and run Release again. Each
+step of the workflow runs only if it isn't done yet, so if it fails later (e.g. after
+pushing the tag), run it again to finish the remaining steps.
 
 The workflow also stops with an error if `src/version.py` names a version older than the
 newest release (e.g. after a bad merge), instead of publishing it as Latest and moving the
