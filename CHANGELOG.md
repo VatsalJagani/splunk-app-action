@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Documentation
+
+* **Python 3.13 Setup** - The `v7` upgrade note in the README and docs now says to set `python.required = 3.13` next to `python.version = python3` in every Python stanza, or `meta.supportedPythonVersion: ["3.13"]` for UCC add-ons, and that this needs Splunk 10.2 or later. It used to say `python.version = latest`, which Splunk's docs advise against for apps. The `splunk_python_version` examples now use `3.13`, and the input's default is no longer described as Splunk's default runtime (Splunk 10.2 still defaults to 3.9 where an app doesn't ask for 3.13).
+
 ### Developer & Internal Changes
 
 * **Automated Releases** - A release is now one PR: `make prepare-release VERSION=x.y.z` sets the version, turns the Unreleased CHANGELOG entries into that version's section and updates the docs' pinning example. When the PR merges into `develop`, the new Release workflow runs the tests, tags `vX.Y.Z`, publishes its GitHub release with its CHANGELOG section and moves the major tag (`v7`) to it. Each step runs only if it isn't done yet, so a re-run finishes a release that failed halfway, and it refuses a version older than the newest release. Before, tags were created and pushed by hand, and a GitHub release was only made for major tags like `v7`. The workflow uses `gh release create`, so it no longer needs `softprops/action-gh-release`. Replaces `devtools/prepare_changelog.py` and `devtools/create_tag.sh` (and `make create-tag`); see `devtools/release.md`. (#140)

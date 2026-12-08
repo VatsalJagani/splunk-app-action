@@ -199,7 +199,7 @@ Dependabot can automatically open PRs when newer versions of your dependencies a
 ```
 3.13
 ```
-This tells Dependabot which Python version to use when resolving compatible package versions. Without it, Dependabot may suggest packages that require a newer Python and fail at Splunk runtime (e.g., `requests==2.33.1` requires Python ≥3.10).
+This tells Dependabot which Python version to use when resolving compatible package versions. Without it, Dependabot may suggest packages that require a newer Python and fail at Splunk runtime (for example, a release that needs Python 3.14).
 
 The action automatically removes `.python-version` from the final build, so it is safe to commit it inside your app directory.
 
@@ -228,7 +228,7 @@ jobs:
         with:
           app_dir: "my_app"
           python_requirements_file: "lib/requirements.txt"  # Path relative to app_dir
-          splunk_python_version: "3.9"  # Should match .python-version
+          splunk_python_version: "3.13"  # Should match .python-version
           splunkbase_username: ${{ secrets.SPLUNKBASE_USERNAME }}
           splunkbase_password: ${{ secrets.SPLUNKBASE_PASSWORD }}
 ```
