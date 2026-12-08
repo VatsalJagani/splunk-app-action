@@ -75,7 +75,7 @@ Manage Python dependencies for your Splunk Apps and Add-ons using a `requirement
   with:
     app_dir: "my_app"
     python_requirements_file: "lib/requirements.txt"  # Path relative to app_dir
-    splunk_python_version: "3.9"  # Match your Splunk platform's Python version (default: 3.13)
+    splunk_python_version: "3.13"  # Match your Splunk platform's Python version (default: 3.13)
 ```
 
 ### Setup Instructions
@@ -105,7 +105,7 @@ Manage Python dependencies for your Splunk Apps and Add-ons using a `requirement
    ```
    3.13
    ```
-   This file should sit at the app root (e.g., `my_splunk_app/.python-version`). Without it, Dependabot may suggest versions incompatible with Splunk's Python runtime — for example, proposing `requests==2.33.1` which requires Python ≥3.10 and would fail at Splunk runtime.
+   This file should sit at the app root (e.g., `my_splunk_app/.python-version`). Without it, Dependabot may suggest versions incompatible with Splunk's Python runtime — for example, proposing a release that needs Python 3.14, which would fail at Splunk runtime.
 
    **Step 3b:** Add `.github/dependabot.yml`, pointing the directory at your app root so Dependabot discovers both the `.python-version` file and your `requirements.txt`:
    ```yaml

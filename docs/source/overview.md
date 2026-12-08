@@ -6,7 +6,7 @@ This documentation covers the usage, capabilities, and development of the custom
 
 ## Choosing a Version Tag
 
-> ⚠️ **Only upgrade to the latest major tag (`v7`) if your app supports Python 3.13 on Splunk** and has `python.version = latest` set in **all** Python-related conf files (e.g. `inputs.conf`, `commands.conf`, `restmap.conf`, `alert_actions.conf`). The `v7` release changes the `splunk_python_version` default from `3.9` to `3.13`. If your app is not yet ready for Python 3.13, stay on `v6` or explicitly pass `splunk_python_version: "3.9"`.
+> ⚠️ **Only upgrade to the latest major tag (`v7`) if your app runs on Python 3.13** and sets `python.required = 3.13` next to `python.version = python3` in **every** Python stanza (e.g. `inputs.conf`, `commands.conf`, `restmap.conf`, `alert_actions.conf`). For a UCC add-on, set `meta.supportedPythonVersion` to `["3.13"]` in `globalConfig.json` and `ucc-gen` writes both lines. Python 3.13 ships with Splunk Enterprise and Splunk Cloud 10.2 and later; older versions ignore `python.required`. Splunk's docs advise against `python.version = latest` for apps. The `v7` release changes the `splunk_python_version` default from `3.9` to `3.13`. If your app can't move to Python 3.13 yet, stay on `v6`.
 
 ### Pinning to a Commit SHA
 

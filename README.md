@@ -4,7 +4,7 @@ GitHub Action to automatically generate Splunk App and Add-on builds, run app-in
 
 ## Quick Start
 
-> ⚠️ **Which version tag to use?** Only upgrade to the latest major tag (`v7`) if your app supports Python 3.13 on Splunk and has `python.version = latest` set in **all** Python-related conf files (e.g. `inputs.conf`, `commands.conf`, `restmap.conf`, `alert_actions.conf`). `v7` changes the `splunk_python_version` default from `3.9` to `3.13`. If your app is not yet ready for Python 3.13, stay on `v6` (or set `splunk_python_version: "3.9"`).
+> ⚠️ **Which version tag to use?** Only upgrade to the latest major tag (`v7`) if your app runs on Python 3.13 and sets `python.required = 3.13` next to `python.version = python3` in **every** Python stanza (e.g. `inputs.conf`, `commands.conf`, `restmap.conf`, `alert_actions.conf`). For a UCC add-on, set `meta.supportedPythonVersion` to `["3.13"]` in `globalConfig.json` and `ucc-gen` writes both lines. Python 3.13 ships with Splunk Enterprise and Splunk Cloud 10.2 and later; older versions ignore `python.required`. Splunk's docs advise against `python.version = latest` for apps. `v7` changes the `splunk_python_version` default from `3.9` to `3.13`. If your app can't move to Python 3.13 yet, stay on `v6`.
 >
 > For supply-chain hardening, consider pinning to a full commit SHA instead of a tag — see [Pinning to a Commit SHA](https://splunk-app-action.readthedocs.io/en/latest/overview.html#pinning-to-a-commit-sha).
 
