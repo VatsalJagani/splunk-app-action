@@ -1,12 +1,13 @@
 # Release Process
 
-A release is one PR. Once it merges into `develop`, the
+A release is one PR, opened by a workflow. Once it merges into `develop`, the
 [Release workflow](../.github/workflows/release.yml) does the rest by itself.
 
 | Step | Who |
 | --- | --- |
 | Add a CHANGELOG entry in each PR | The PR's author (the CHANGELOG Check enforces it, except for Dependabot) |
-| Choose the version and open the release PR | You, with `make prepare-release` |
+| Choose the version and start the release | You: run the Prepare release workflow |
+| Check the notes and add the Dependabot updates in the release PR | You, or whoever you ask, then you merge it |
 | Run the tests on the release commit | Release workflow |
 | Tag `vX.Y.Z` and publish the GitHub release with its notes | Release workflow |
 | Move the major tag (e.g. `v7`) to the new release | Release workflow |
@@ -30,38 +31,44 @@ These entries become the release notes.
       `@v7` examples in `README.md` and `docs/source/` to `@v8`,
     * pre-release (`8.0.0rc1`): published as a GitHub pre-release, and the major tag isn't moved.
 
-2. On a new branch from `develop`, run:
+2. In the Actions tab, open Prepare release, click Run workflow on `develop`, and enter
+   the version without the `v` (e.g. `7.3.0`). It opens the PR "Release v7.3.0", which
+   sets the version in `src/version.py`, turns the `## Unreleased` entries into the
+   `v7.3.0` section of `CHANGELOG.md`, and points the "Pinning to a Commit SHA" example
+   in `docs/source/overview.md` at `v7.3.0`. Its description lists the Dependabot PRs
+   merged since the last release.
 
-    ```bash
-    make prepare-release VERSION=7.3.0
-    ```
+3. In that PR, check the notes, and add entries for the Dependabot updates worth
+   mentioning, since Dependabot PRs skip the CHANGELOG Check.
 
-    This sets the version in `src/version.py`, turns the `## Unreleased` entries into
-    the `v7.3.0` section of `CHANGELOG.md`, and points the "Pinning to a Commit SHA"
-    example in `docs/source/overview.md` at `v7.3.0`.
-
-3. Add CHANGELOG entries for the Dependabot PRs merged since the last release, since
-   they skip the CHANGELOG Check. This lists them:
-
-    ```bash
-    git log --oneline --first-parent v7.2.0..origin/develop --grep='/dependabot/'
-    ```
-
-4. Run `make`, then open a PR into `develop`.
-
-5. Merge it. The Release workflow then, on the merge commit:
+4. Merge it. The Release workflow then, on the merge commit:
     * runs the tests,
     * creates the annotated tag `v7.3.0`,
     * publishes the GitHub release `v7.3.0`, marked Latest, with that version's CHANGELOG
       section and the list of commits since the previous release,
     * moves `v7` to it, so workflows using `@v7` get the new release.
 
-6. To show the new version on GitHub Marketplace, open the release on the
+5. To show the new version on GitHub Marketplace, open the release on the
    [Releases page](https://github.com/VatsalJagani/splunk-app-action/releases), click
    Edit, tick "Publish this Action to the GitHub Marketplace" and click Update release.
    GitHub only offers this in the release form, so the workflow can't do it. It only
    changes which version the Marketplace page shows: `@v7` users get the new release in
-   step 5 either way.
+   step 4 either way.
+
+You can also prepare a release by hand: run `make prepare-release VERSION=7.3.0` on a
+new branch from `develop`, then `make`, and open the PR yourself.
+
+
+## Things to know
+
+* The Prepare release workflow needs the repository setting "Allow GitHub Actions to
+  create and approve pull requests" (Settings, Actions, General, Workflow permissions).
+* GitHub doesn't run the PR checks on a PR opened by a workflow, so the Prepare release
+  workflow starts the unit and integration test workflows on the release branch itself.
+  Their results show on the PR. The Release workflow runs the tests again before tagging.
+* If something merges into `develop` while the release PR is open, run Prepare release
+  again with the same version. It rebuilds the release PR from the new `develop`, so add
+  any changes you made in the PR again.
 
 
 ## If a release fails

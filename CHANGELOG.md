@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Developer & Internal Changes
 
 * **Automated Releases** - A release is now one PR: `make prepare-release VERSION=x.y.z` sets the version, turns the Unreleased CHANGELOG entries into that version's section and updates the docs' pinning example. When the PR merges into `develop`, the new Release workflow runs the tests, tags `vX.Y.Z`, publishes its GitHub release with its CHANGELOG section and moves the major tag (`v7`) to it. Each step runs only if it isn't done yet, so a re-run finishes a release that failed halfway, and it refuses a version older than the newest release. Before, tags were created and pushed by hand, and a GitHub release was only made for major tags like `v7`. The workflow uses `gh release create`, so it no longer needs `softprops/action-gh-release`. Replaces `devtools/prepare_changelog.py` and `devtools/create_tag.sh` (and `make create-tag`); see `devtools/release.md`. (#140)
+* **Prepare Release Workflow** - The release PR is now opened by the Prepare release workflow, run by hand from the Actions tab with the new version, instead of `make prepare-release` on your machine. It also lists the Dependabot PRs merged since the last release, to add to the notes, and starts the unit and integration tests on the release branch. `devtools/prepare_release.py` now refuses a version that isn't newer than the current one; see `devtools/release.md`.
 
 ## [v7.2.0](https://github.com/VatsalJagani/splunk-app-action/releases/tag/v7.2.0) - 2026-12-08
 

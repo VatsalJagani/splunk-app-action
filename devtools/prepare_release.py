@@ -3,12 +3,15 @@ Prepares a release on a branch: sets the version, starts its CHANGELOG section a
 updates the version in the docs' pinning example.
 
 Usage:
-    uv run python devtools/prepare_release.py 7.3.0
-    uv run python devtools/prepare_release.py 8.0.0rc1
+    python3 devtools/prepare_release.py 7.3.0
+    python3 devtools/prepare_release.py 8.0.0rc1
 
-Open a PR with the result. When it merges into develop, the Release workflow
+The Prepare release workflow (.github/workflows/prepare-release.yml) runs this and opens
+the release PR. When that PR merges into develop, the Release workflow
 (.github/workflows/release.yml) tags it, publishes the GitHub release and moves the
 major tag (e.g. v7). See devtools/release.md.
+
+Uses only the Python standard library.
 """
 
 import re
@@ -89,14 +92,20 @@ def update_pinning_example(new_version: str, overview_file: Path = OVERVIEW_FILE
     return count
 
 
+def _sort_key(version: str) -> tuple[int, int, int, int, str]:
+    """Orders versions, with a pre-release (e.g. 8.0.0rc1) before its release."""
+    major, minor, patch, suffix = parse_version(version)
+    return int(major), int(minor), int(patch), 0 if suffix else 1, suffix
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     new_version = sys.argv[1]
     is_prerelease = parse_version(new_version)[3] != ""
     old_version = read_version()
-    if new_version == old_version:
-        raise SystemExit(f"src/version.py is already {new_version}.")
+    if _sort_key(new_version) <= _sort_key(old_version):
+        raise SystemExit(f"{new_version} isn't newer than the current version, {old_version}.")
 
     set_version(new_version)
     print(f"src/version.py: {old_version} -> {new_version}")
@@ -111,8 +120,6 @@ def main() -> None:
     else:
         count = update_pinning_example(new_version)
         print(f"docs/source/overview.md: pinning example now uses v{new_version} ({count} places)")
-
-    print("\nNow check the CHANGELOG entries for this release, then open a PR into develop.")
 
 
 if __name__ == "__main__":

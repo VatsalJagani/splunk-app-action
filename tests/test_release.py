@@ -193,3 +193,20 @@ def test_main_prepares_a_release(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert prepare_release.read_version(version_file) == "99.0.0"
     assert re.search(r"^## \[v99\.0\.0\]\(.+\) - \d{4}-\d{2}-\d{2}$", changelog.read_text(), re.M)
     assert "# v99.0.0" in overview.read_text()
+
+
+@pytest.mark.parametrize("version", ["7.2.0", "7.1.9", "7.2.0rc1"])
+def test_main_refuses_a_version_that_is_not_newer(
+    version: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    version_file = tmp_path / "version.py"
+    version_file.write_text(
+        (REPO_ROOT / "src" / "version.py").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    prepare_release.set_version("7.2.0", version_file)
+    monkeypatch.setattr(prepare_release.read_version, "__defaults__", (version_file,))
+    monkeypatch.setattr(sys, "argv", ["prepare_release.py", version])
+
+    with pytest.raises(SystemExit, match="isn't newer than the current version, 7.2.0"):
+        prepare_release.main()
+    assert prepare_release.read_version(version_file) == "7.2.0"
