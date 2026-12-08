@@ -6,6 +6,7 @@ on:
     tags: ["v*.*.*"]
   pull_request:
     branches: ["main", "develop"]
+  workflow_dispatch:   # The Prepare release workflow starts it on the release branch.
 
 permissions:
   contents: read

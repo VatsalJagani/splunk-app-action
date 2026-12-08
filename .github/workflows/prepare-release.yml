@@ -1,0 +1,106 @@
+name: Prepare release
+
+# Starts a release: run it from the Actions tab (Prepare release, then Run workflow on
+# develop) with the new version. It opens a release PR that sets the version in
+# src/version.py, turns the Unreleased notes in CHANGELOG.md into that version's
+# section and updates the docs' pinning example. Merging that PR makes the Release
+# workflow publish the release. See devtools/release.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version, like 7.3.0 (no leading v)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push the release branch
+      pull-requests: write  # open the release PR
+      actions: write        # start the checks on it (see the last step)
+    steps:
+      - name: Check the branch
+        env:
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "$BASE" ]; then
+            echo "::error::Run this workflow on ${BASE}, not ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the tags, to find the previous release
+
+      - name: Set the version and start the release notes
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 devtools/prepare_release.py "$VERSION"
+
+      - name: Open the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          branch="release/v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git commit --all --message "Release v${VERSION}"
+          # --force, so running this again for the same version replaces the branch.
+          git push --force origin "$branch"
+
+          # Dependabot PRs skip the CHANGELOG check, so list the ones merged since the
+          # last release, to add the updates worth mentioning to the notes.
+          previous=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -n "$previous" ]; then
+            since=$(git log -1 --format=%cI "$previous")
+            dependabot=$(gh pr list --state merged --base "$BASE" --author "app/dependabot" \
+              --search "merged:>${since}" --limit 100 --json number,title \
+              --jq '.[] | "- #\(.number) \(.title)"')
+          fi
+
+          {
+            echo "Sets the version to ${VERSION} in src/version.py and the docs' pinning example, and turns the Unreleased notes in CHANGELOG.md into the ${VERSION} section."
+            echo
+            echo "Before merging:"
+            echo "- Check the ${VERSION} notes in CHANGELOG.md."
+            if [ -n "${dependabot:-}" ]; then
+              echo "- Add the Dependabot updates worth mentioning to the notes. Merged since ${previous}:"
+              echo
+              echo "$dependabot"
+            else
+              echo "- No Dependabot PRs were merged since ${previous:-the last release}."
+            fi
+            echo
+            echo "Merging this PR makes the Release workflow run the tests, tag v${VERSION}, publish the GitHub release with these notes and move the major tag (e.g. v7) to it (not for a pre-release)."
+          } > "$RUNNER_TEMP/body.md"
+
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[]')" ]; then
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base "$BASE" --head "$branch" --title "Release v${VERSION}" --body-file "$RUNNER_TEMP/body.md"
+          fi
+          echo "Opened the release PR for v${VERSION}." >> "$GITHUB_STEP_SUMMARY"
+
+      # A PR opened by this workflow's token doesn't start the pull_request checks, so
+      # start the tests on the release branch here. Their results show on the PR.
+      - name: Run the checks on the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh workflow run test.yml --ref "release/v${VERSION}"
+          gh workflow run test-integration.yml --ref "release/v${VERSION}"

@@ -46,8 +46,8 @@ docs-check:
 	$(MAKE) -C docs html
 
 
-# Sets up a release on the current branch, e.g. `make prepare-release VERSION=7.3.0`.
-# See devtools/release.md.
+# Prepares a release on the current branch, e.g. `make prepare-release VERSION=7.3.0`.
+# Normally the Prepare release workflow does this. See devtools/release.md.
 .PHONY : prepare-release
 prepare-release:
-	uv run python devtools/prepare_release.py $(VERSION)
+	python3 devtools/prepare_release.py $(VERSION)
