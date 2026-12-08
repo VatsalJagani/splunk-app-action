@@ -22,11 +22,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The integration tests only build and validate apps. They never use the
+# app utilities that open pull requests, so a read-only token is enough.
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
-  checks: write
+  contents: read
 
 
 jobs:
@@ -79,6 +78,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       
       - name: Create files with incorrect permissions
         run: |
@@ -153,6 +154,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       
       - name: Create files with incorrect permissions
         run: |
@@ -229,6 +232,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       
       - name: Run splunk-app-action with custom commands
         id: build_commands
@@ -312,6 +317,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       
       - name: Build ${{ matrix.app }}
         id: build_multi
@@ -410,6 +417,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Run splunk-app-action with fail_on=warnings
         id: build
@@ -467,6 +476,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Run splunk-app-action with missing app.conf
         id: build
@@ -494,6 +505,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Run splunk-app-action with nonexistent app_dir
         id: build
@@ -521,6 +534,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       
       - name: Run splunk-app-action with fail_on=none on failing app
         id: inspect_fail_on_none

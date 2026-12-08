@@ -89,6 +89,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       
       - name: Run splunk-app-action
         id: build
@@ -119,29 +121,42 @@ jobs:
       
       - name: Validate outputs
         if: always()
+        env:
+          TEST_NAME: ${{ inputs.test-name }}
+          EXPECTED_APP_ID: ${{ inputs.expected-app-id }}
+          EXPECTED_VERSION: ${{ inputs.expected-version }}
+          EXPECTED_BUILD_NUMBER: ${{ inputs.expected-build-number }}
+          OUT_ARTIFACT_NAME: ${{ steps.build.outputs.artifact_name }}
+          OUT_APP_PACKAGE_ID: ${{ steps.build.outputs.app_package_id }}
+          OUT_APP_VERSION: ${{ steps.build.outputs.app_version }}
+          OUT_APP_BUILD_NUMBER: ${{ steps.build.outputs.app_build_number }}
         run: |
-          echo "## ${{ inputs.test-name }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## ${TEST_NAME}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
           
           .github/scripts/validate-build-outputs.sh \
-            "${{ inputs.expected-app-id }}" \
-            "${{ inputs.expected-version }}" \
-            "${{ inputs.expected-build-number }}" \
-            "${{ steps.build.outputs.artifact_name }}" \
-            "${{ steps.build.outputs.app_package_id }}" \
-            "${{ steps.build.outputs.app_version }}" \
-            "${{ steps.build.outputs.app_build_number }}"
+            "$EXPECTED_APP_ID" \
+            "$EXPECTED_VERSION" \
+            "$EXPECTED_BUILD_NUMBER" \
+            "$OUT_ARTIFACT_NAME" \
+            "$OUT_APP_PACKAGE_ID" \
+            "$OUT_APP_VERSION" \
+            "$OUT_APP_BUILD_NUMBER"
       
       - name: Validate cleanup (if requested)
         if: ${{ always() && inputs.validate-cleanup }}
+        env:
+          EXPECTED_APP_ID: ${{ inputs.expected-app-id }}
+          EXPECTED_VERSION: ${{ inputs.expected-version }}
+          EXPECTED_BUILD_NUMBER: ${{ inputs.expected-build-number }}
+          STRICT_MODE: ${{ inputs.strict-cleanup }}
         run: |
-          ARTIFACT_FILE="${{ inputs.expected-app-id }}_${{ inputs.expected-version }}_${{ inputs.expected-build-number }}.tgz"
+          ARTIFACT_FILE="${EXPECTED_APP_ID}_${EXPECTED_VERSION}_${EXPECTED_BUILD_NUMBER}.tgz"
           ARTIFACT_FILE=$(echo "$ARTIFACT_FILE" | tr '.' '_')
           
           if [ -f "${ARTIFACT_FILE}.tgz" ]; then
             EXTRACTED_PATH=$(.github/scripts/extract-tarball.sh "${ARTIFACT_FILE}.tgz")
             
-            STRICT_MODE="${{ inputs.strict-cleanup }}"
             .github/scripts/validate-cleanup.sh "$EXTRACTED_PATH" "$STRICT_MODE"
           else
             echo "⚠️ Artifact not found for cleanup validation"
@@ -149,12 +164,16 @@ jobs:
       
       - name: Validate app-inspect (if app-inspect enabled)
         if: ${{ always() && (inputs.is-app-inspect-check || inputs.local-app-inspect) }}
+        env:
+          APP_INSPECT_STATUS: ${{ steps.build.outputs.app_inspect_status }}
+          EXPECTED_RESULT: ${{ inputs.expected-appinspect-result }}
+          EXPECTED_APP_ID: ${{ inputs.expected-app-id }}
+          EXPECTED_VERSION: ${{ inputs.expected-version }}
+          EXPECTED_BUILD_NUMBER: ${{ inputs.expected-build-number }}
         run: |
-          EXPECTED_RESULT="${{ inputs.expected-appinspect-result }}"
-
           .github/scripts/validate-appinspect.sh \
-            "${{ steps.build.outputs.app_inspect_status }}" \
+            "$APP_INSPECT_STATUS" \
             "$EXPECTED_RESULT" \
-            "${{ inputs.expected-app-id }}" \
-            "${{ inputs.expected-version }}" \
-            "${{ inputs.expected-build-number }}"
+            "$EXPECTED_APP_ID" \
+            "$EXPECTED_VERSION" \
+            "$EXPECTED_BUILD_NUMBER"
