@@ -1,7 +1,7 @@
 """Checks on the release setup (devtools/release.md).
 
-The Release workflow tags and publishes whatever version src/version.py names as soon
-as it reaches develop, so these catch a release PR that would publish wrong notes or
+The Release workflow, run by hand on develop, tags and publishes whatever version
+src/version.py names, so these catch a release PR that would publish wrong notes or
 docs, and keep devtools/prepare_release.py working.
 """
 
@@ -41,7 +41,7 @@ prepare_release = _load_prepare_release()
 CURRENT_VERSION: str = prepare_release.read_version()
 
 
-# --- The repo as it is: what the next push to develop would release ---
+# --- The repo as it is: what the next Release run on develop would release ---
 
 
 def test_version_is_valid() -> None:
@@ -67,19 +67,20 @@ def test_pinning_example_names_the_current_release() -> None:
     assert versions == {f"v{CURRENT_VERSION}"}
 
 
-def test_release_workflow_runs_on_develop_and_moves_the_major_tag() -> None:
+def test_release_workflow_runs_only_by_hand_and_moves_the_major_tag() -> None:
     workflow: dict[Any, Any] = yaml.safe_load(
         (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     )
     # PyYAML reads the bare key `on` as the boolean True.
     triggers = workflow.get("on", workflow.get(True))
+    # Only when started from the Actions tab, so ordinary merges don't start a run.
     assert isinstance(triggers, dict)
-    assert triggers["push"] == {"branches": ["develop"]}
-    assert "workflow_dispatch" in triggers
+    assert list(triggers) == ["workflow_dispatch"]
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["release"]
     assert job["permissions"] == {"contents": "write"}
     run_steps = "\n".join(step.get("run", "") for step in job["steps"])
+    assert '"$GITHUB_REF_NAME" != "$BASE"' in run_steps  # refuses other branches
     assert "uv run pytest" in run_steps
     assert "devtools/release_notes.py" in run_steps
     assert "gh release create" in run_steps

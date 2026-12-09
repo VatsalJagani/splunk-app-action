@@ -7,9 +7,9 @@ Usage:
     python3 devtools/prepare_release.py 8.0.0rc1
 
 The Prepare release workflow (.github/workflows/prepare-release.yml) runs this and opens
-the release PR. When that PR merges into develop, the Release workflow
-(.github/workflows/release.yml) tags it, publishes the GitHub release and moves the
-major tag (e.g. v7). See devtools/release.md.
+the release PR. After that PR merges into develop, you run the Release workflow
+(.github/workflows/release.yml), which tags it, publishes the GitHub release and moves
+the major tag (e.g. v7). See devtools/release.md.
 
 Uses only the Python standard library.
 """
