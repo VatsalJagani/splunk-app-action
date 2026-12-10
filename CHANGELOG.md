@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+* **UCC Additional Packaging - `stream_events` Session Key Source** - The generated input wrapper read the session key from `self._input_definition`, which splunk-sdk 3.x no longer sets, so on splunk-sdk 3.x every run of the input failed with `AttributeError`. It now reads it from the `inputs` passed to `stream_events`, which works with splunk-sdk 2.x and 3.x. Add-ons get the fix through the `ucc_additional_packaging` utility's update PR, or by updating their `additional_packaging.py` and rebuilding.
+
 ### Developer & Internal Changes
 
 * **Automated Releases** - A release is now one PR: `make prepare-release VERSION=x.y.z` sets the version, turns the Unreleased CHANGELOG entries into that version's section and updates the docs' pinning example. After the PR merges into `develop`, the new Release workflow, run by hand from the Actions tab, runs the tests, tags `vX.Y.Z`, publishes its GitHub release with its CHANGELOG section and moves the major tag (`v7`) to it. Each step runs only if it isn't done yet, so a re-run finishes a release that failed halfway, and it refuses a version older than the newest release. Before, tags were created and pushed by hand, and a GitHub release was only made for major tags like `v7`. The workflow uses `gh release create`, so it no longer needs `softprops/action-gh-release`. Replaces `devtools/prepare_changelog.py` and `devtools/create_tag.sh` (and `make create-tag`); see `devtools/release.md`. (#140)
