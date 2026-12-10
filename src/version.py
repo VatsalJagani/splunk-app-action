@@ -2,7 +2,7 @@
 # develop has a VERSION that is not released yet, the Release workflow releases it.
 _MAJOR = "7"
 _MINOR = "2"
-_PATCH = "0"
+_PATCH = "1"
 # Pre-release suffix, e.g. "rc1"; empty for a normal release. See
 # https://semver.org/#is-v123-a-semantic-version for the semantics.
 _SUFFIX = ""

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [v7.2.1](https://github.com/VatsalJagani/splunk-app-action/releases/tag/v7.2.1) - 2026-12-10
+
 ### Fixed
 
 * **UCC Additional Packaging - `stream_events` Session Key Source** - The generated input wrapper read the session key from `self._input_definition`, which splunk-sdk 3.x no longer sets, so on splunk-sdk 3.x every run of the input failed with `AttributeError`. It now reads it from the `inputs` passed to `stream_events`, which works with splunk-sdk 2.x and 3.x. Add-ons get the fix through the `ucc_additional_packaging` utility's update PR, or by updating their `additional_packaging.py` and rebuilding.

@@ -13,10 +13,10 @@ This documentation covers the usage, capabilities, and development of the custom
 For supply-chain hardening, pin `uses:` to the full commit SHA of a release tag instead of the tag itself — a mutable tag can be moved to point at different code, but a commit SHA cannot. Add a `# <version>` comment so the pin stays readable:
 
 ```yaml
-- uses: VatsalJagani/splunk-app-action@<full commit SHA of v7.2.0> # v7.2.0
+- uses: VatsalJagani/splunk-app-action@<full commit SHA of v7.2.1> # v7.2.1
 ```
 
-Get a release's commit SHA with `git ls-remote https://github.com/VatsalJagani/splunk-app-action 'refs/tags/v7.2.0^{}'`, or `git rev-parse v7.2.0^{commit}` in a clone. Release tags are annotated, so a plain `git rev-parse v7.2.0` gives the tag object's SHA, not the commit's. You can also copy it from the tag's commit on the [Releases page](https://github.com/VatsalJagani/splunk-app-action/releases). This is the same approach this repo uses for its own external GitHub Actions dependencies (see `action.yml` and the workflows in `.github/workflows/`).
+Get a release's commit SHA with `git ls-remote https://github.com/VatsalJagani/splunk-app-action 'refs/tags/v7.2.1^{}'`, or `git rev-parse v7.2.1^{commit}` in a clone. Release tags are annotated, so a plain `git rev-parse v7.2.1` gives the tag object's SHA, not the commit's. You can also copy it from the tag's commit on the [Releases page](https://github.com/VatsalJagani/splunk-app-action/releases). This is the same approach this repo uses for its own external GitHub Actions dependencies (see `action.yml` and the workflows in `.github/workflows/`).
 
 ## What is splunk-app-action?
 
