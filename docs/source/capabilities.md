@@ -534,3 +534,13 @@ def stream_events(session_key: str, input_script: smi.Script, inputs: smi.InputD
 
 - Update `validate_input` and `stream_events` as needed.
 - `validate_input` is optional; `stream_events` is required for event ingestion.
+- Use the `session_key` argument to talk to Splunk. Don't read `input_script._input_definition`: splunk-sdk 3.x no longer sets it, so the input fails with `AttributeError`.
+
+### Compatibility
+
+- **splunk-sdk:** the generated input files are tested with splunk-sdk 2.0.2, 2.1.1 and 3.0.2. No minimum version is needed beyond what solnlib and splunktaucclib already require (2.0.2).
+- **UCC:** `ucc-gen` comes from this action, so its version follows the action's release.
+- **Build checks:**
+    - The build fails if UCC's generated input file no longer has the shape `additional_packaging.py` expects.
+    - The build warns, without failing, when a handler file reads `_input_definition`.
+    - It also warns when the add-on bundles a splunk-sdk major version other than 2.x or 3.x.
