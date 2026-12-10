@@ -1,6 +1,6 @@
 # This file is generated and maintained by splunk-app-action (https://github.com/VatsalJagani/splunk-app-action)
 # To modify anything create Pull Request on the splunk-app-action GitHub repository.
-# Version - 2026-04-24
+# Version - 2026-12-10
 
 import configparser
 import os
@@ -96,7 +96,7 @@ def modify_original_input_py_file(addon_name: str, input_name: str) -> None:
 
     # Update stream_events method
     pattern_stream_events_fun = r"def stream_events[\w\W]*?(?:\n\n)"
-    replacement_content_stream_events_fun = f"def stream_events(self, inputs: smi.InputDefinition, event_writer: smi.EventWriter):\n        {input_name}_handler.stream_events(self._input_definition.metadata['session_key'], self, inputs, event_writer)\n\n\n"
+    replacement_content_stream_events_fun = f"def stream_events(self, inputs: smi.InputDefinition, event_writer: smi.EventWriter):\n        {input_name}_handler.stream_events(inputs.metadata['session_key'], self, inputs, event_writer)\n\n\n"
 
     new_content = re.sub(
         pattern_stream_events_fun, replacement_content_stream_events_fun, file_content
