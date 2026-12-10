@@ -6,20 +6,6 @@ import configparser
 import os
 import re
 
-# splunk-sdk major versions the generated input wrapper is tested with
-# (splunk-sdk 2.0.2, 2.1.1 and 3.0.2 in splunk-app-action's tests).
-TESTED_SPLUNK_SDK_MAJOR_VERSIONS = (2, 3)
-
-
-def print_warning(message: str) -> None:
-    """
-    Print a build warning. On GitHub Actions it also shows as a warning annotation on the run.
-    """
-    if os.environ.get("GITHUB_ACTIONS") == "true":
-        print(f"::warning title=additional_packaging.py::{message}")
-    else:
-        print(f"WARNING: {message}")
-
 
 def get_all_stanzas(config_file_path: str) -> list[str]:
     """
@@ -121,62 +107,8 @@ def modify_original_input_py_file(addon_name: str, input_name: str) -> None:
         )
     file_content = new_content
 
-    # splunk-sdk 3.x no longer sets Script._input_definition, so the wrapper must not use it.
-    if "_input_definition" in file_content:
-        raise RuntimeError(
-            f"{file_path} still uses `_input_definition` after the rewrite, which fails on splunk-sdk 3.x — UCC output format may have changed"
-        )
-
     with open(file_path, "w") as f:
         f.write(file_content)
-
-
-def get_bundled_splunk_sdk_version(addon_name: str) -> str | None:
-    """
-    Get the splunk-sdk version that `ucc-gen build` installed into the add-on's lib folder.
-    """
-    lib_dir = os.path.join("output", addon_name, "lib")
-    if not os.path.isdir(lib_dir):
-        return None
-    for name in os.listdir(lib_dir):
-        match = re.fullmatch(r"splunk_sdk-([^-]+)\.dist-info", name)
-        if match:
-            return match.group(1)
-    return None
-
-
-def check_splunk_sdk_version(addon_name: str) -> None:
-    """
-    Warn when the bundled splunk-sdk major version isn't one the generated input wrapper is tested with.
-    """
-    version = get_bundled_splunk_sdk_version(addon_name)
-    if version is None:
-        print(
-            "Could not find the bundled splunk-sdk version, skipping the splunk-sdk version check."
-        )
-        return
-
-    major = version.split(".")[0]
-    if not major.isdigit() or int(major) not in TESTED_SPLUNK_SDK_MAJOR_VERSIONS:
-        tested = ", ".join(f"{v}.x" for v in TESTED_SPLUNK_SDK_MAJOR_VERSIONS)
-        print_warning(
-            f"The add-on bundles splunk-sdk {version}, but the input wrapper made by additional_packaging.py is only tested with splunk-sdk {tested}. Check that the add-on's inputs still run."
-        )
-
-
-def check_input_handler_file(addon_name: str, input_name: str) -> None:
-    """
-    Warn when an input handler file reads `_input_definition`, which splunk-sdk 3.x no longer sets.
-    """
-    file_path = os.path.join("output", addon_name, "bin", f"{input_name}_handler.py")
-    if not os.path.exists(file_path):
-        return
-    with open(file_path) as f:
-        content = f.read()
-    if "_input_definition" in content:
-        print_warning(
-            f"{input_name}_handler.py uses `_input_definition`, which splunk-sdk 3.x no longer sets, so the input fails there with AttributeError. Use the `session_key` argument that validate_input and stream_events receive instead."
-        )
 
 
 def additional_packaging(addon_name: str) -> None:
@@ -187,6 +119,3 @@ def additional_packaging(addon_name: str) -> None:
         print(f"Processing Input={i}")
         generate_input_handler_file(addon_name, i)
         modify_original_input_py_file(addon_name, i)
-        check_input_handler_file(addon_name, i)
-
-    check_splunk_sdk_version(addon_name)

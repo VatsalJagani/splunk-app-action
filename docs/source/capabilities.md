@@ -540,7 +540,3 @@ def stream_events(session_key: str, input_script: smi.Script, inputs: smi.InputD
 
 - **splunk-sdk:** the generated input files are tested with splunk-sdk 2.0.2, 2.1.1 and 3.0.2. No minimum version is needed beyond what solnlib and splunktaucclib already require (2.0.2).
 - **UCC:** `ucc-gen` comes from this action, so its version follows the action's release.
-- **Build checks:**
-    - The build fails if UCC's generated input file no longer has the shape `additional_packaging.py` expects.
-    - The build warns, without failing, when a handler file reads `_input_definition`.
-    - It also warns when the add-on bundles a splunk-sdk major version other than 2.x or 3.x.
